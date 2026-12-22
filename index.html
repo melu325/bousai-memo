@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家族の防災メモ（洪水）</title>
+<meta name="theme-color" content="#1E6FD9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="防災メモ">
+<style>
+  :root {
+    --blue: #1E6FD9; --blue-soft: #E8F0FC; --red: #C62828; --red-soft: #FDECEC;
+    --ink: #1A1A1A; --sub: #555; --line: #DDD; --bg: #F6F7F9; --ok: #2E7D32;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 17px; line-height: 1.6;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: var(--blue); color: #fff; padding: 14px 16px 12px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    position: sticky; top: 0; z-index: 2;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  .net { display: inline-block; margin-top: 4px; font-size: 13px; padding: 1px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
+  .net.off { background: #FFE082; color: #5D4037; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .lead { color: var(--sub); font-size: 14px; margin: 0 0 8px; }
+  .alert { background: var(--red-soft); border-color: #F5C2C2; }
+  .alert h2 { color: var(--red); }
+  ol.order { margin: 0; padding-left: 1.4em; }
+  ol.order li { margin: 4px 0; }
+  .big {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 20px;
+    border: 0; border-radius: 12px; padding: 14px; margin: 10px 0 4px; cursor: pointer;
+  }
+  .big.red { background: var(--red); }
+  .big.ghost { background: var(--blue-soft); color: var(--blue); font-size: 17px; }
+  .num { font-size: 26px; font-weight: 800; letter-spacing: .04em; color: var(--blue); word-break: break-all; }
+  .num.unset { font-size: 15px; font-weight: 400; color: var(--red); letter-spacing: 0; }
+  .steps { display: grid; gap: 10px; margin-top: 8px; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .step h3 { margin: 0 0 6px; font-size: 16px; }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
+  .key { display: inline-block; min-width: 2.2em; text-align: center; font-weight: 800; font-size: 20px; padding: 2px 10px; border-radius: 8px; background: var(--ink); color: #fff; }
+  .key.txt { font-size: 15px; font-weight: 700; background: #455A64; }
+  .arrow { color: var(--sub); }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  dl.memo { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  dl.memo dt { color: var(--sub); font-size: 14px; white-space: nowrap; padding-top: 2px; }
+  dl.memo dd { margin: 0; font-weight: 700; word-break: break-all; }
+  dl.memo dd.unset { font-weight: 400; color: #999; }
+  .contacts { list-style: none; margin: 0; padding: 0; }
+  .contacts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .contacts li:first-child { border-top: 0; }
+  .contacts a { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  form label { display: block; font-size: 14px; color: var(--sub); margin: 10px 0 2px; }
+  form input, form textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #BBB; border-radius: 8px; }
+  form textarea { min-height: 96px; }
+  .row { display: flex; gap: 8px; }
+  .row .big { margin-top: 14px; }
+  .privacy { font-size: 13px; color: var(--sub); background: var(--bg); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; font-weight: 700; }
+  details p, details ol { font-size: 15px; }
+  footer { text-align: center; font-size: 12px; color: #888; padding: 8px 0 24px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #333; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>家族の防災メモ（洪水）</h1>
+  <span id="net" class="net">確認中…</span>
+</header>
+
+<main>
+  <!-- 1. まず何をするか -->
+  <section class="alert">
+    <h2>LINEが使えないときは</h2>
+    <ol class="order">
+      <li><b>まず自分の安全</b>を確保する（浸水した道・川沿いは歩かない）</li>
+      <li><b>171に伝言</b>を残す（「今どこ・無事か」を30秒以内で）</li>
+      <li>家族の伝言を<b>171で聞く</b></li>
+      <li>合流は<b>安全に移動できるときだけ</b>。無理に迎えに行かない</li>
+    </ol>
+    <a class="big red" href="tel:171">📞 171に電話する</a>
+    <p class="note">命の危険があるときは、171ではなく <a href="tel:119">119番</a> へ。</p>
+  </section>
+
+  <!-- 2. わが家のメモ -->
+  <section id="memoView">
+    <h2>わが家のメモ</h2>
+    <p class="lead">171で使う番号</p>
+    <div id="vDial" class="num"></div>
+    <dl class="memo" style="margin-top:12px">
+      <dt>🏠 自宅</dt><dd id="vHome"></dd>
+      <dt>① 第1避難所</dt><dd id="vS1"></dd>
+      <dt>② 第2避難所</dt><dd id="vS2"></dd>
+    </dl>
+    <h2 style="margin-top:14px">家族の連絡先</h2>
+    <ul id="vContacts" class="contacts"></ul>
+    <button class="big ghost" id="editBtn" type="button">✏️ メモを編集する</button>
+  </section>
+
+  <section id="memoEdit" class="hidden">
+    <h2>わが家のメモを編集</h2>
+    <form id="memoForm">
+      <label for="fDial">171で使う番号（家族で決めた1つの番号。市外局番から）</label>
+      <input id="fDial" inputmode="tel" autocomplete="off" placeholder="例：03-1234-5678">
+      <label for="fHome">自宅（合流するときの場所）</label>
+      <input id="fHome" autocomplete="off" placeholder="例：自宅2階">
+      <label for="fS1">第1避難所</label>
+      <input id="fS1" autocomplete="off" placeholder="例：〇〇小学校">
+      <label for="fS2">第2避難所</label>
+      <input id="fS2" autocomplete="off" placeholder="例：〇〇中学校">
+      <label for="fContacts">家族の連絡先（1行に「名前 電話番号」）</label>
+      <textarea id="fContacts" placeholder="父 090-1111-2222&#10;母 080-3333-4444&#10;祖母 03-5555-6666"></textarea>
+      <div class="row">
+        <button class="big" type="submit">保存</button>
+        <button class="big ghost" type="button" id="cancelBtn">やめる</button>
+      </div>
+    </form>
+    <p class="privacy">🔒 入力した内容は<b>このスマホの中にだけ</b>保存され、どこにも送信されません。家族それぞれのスマホで入力してください。</p>
+  </section>
+
+  <!-- 3. 171の使い方 -->
+  <section>
+    <h2>災害用伝言ダイヤル 171 の使い方</h2>
+    <p class="lead">電話回線を使うので、インターネットやLINEがつながりにくいときにも使えます。災害時と体験利用日に使えます。</p>
+    <div class="steps">
+      <div class="step">
+        <h3>伝言を残す（録音）</h3>
+        <div class="keys">
+          <span class="key">171</span><span class="arrow">→</span>
+          <span class="key">1</span><span class="arrow">→</span>
+          <span class="key txt dialKey">番号</span><span class="arrow">→</span>
+          <span class="key txt">話す（30秒）</span>
+        </div>
+        <p class="note">ガイダンスに従って番号を入力し、「〇〇です。無事です。今△△にいます」のように伝えます。</p>
+      </div>
+      <div class="step">
+        <h3>伝言を聞く（再生）</h3>
+        <div class="keys">
+          <span class="key">171</span><span class="arrow">→</span>
+          <span class="key">2</span><span class="arrow">→</span>
+          <span class="key txt dialKey">番号</span>
+        </div>
+        <p class="note">家族が同じ番号に残した伝言を、新しいものから聞けます。</p>
+      </div>
+    </div>
+    <a class="big" href="tel:171">📞 171に電話する</a>
+    <p class="note">「番号」は、上の「171で使う番号」です。家族全員が同じ番号を使うのがポイントです。</p>
+  </section>
+
+  <!-- 4. web171 -->
+  <section>
+    <h2>災害用伝言板（web171）</h2>
+    <p class="lead">文字で伝言を残せます。<b>インターネットが必要</b>なので、通信が戻ってから使います。</p>
+    <ol class="order">
+      <li>web171を開く</li>
+      <li>「171で使う番号」と同じ電話番号を入力する</li>
+      <li>伝言を登録する／家族の伝言を確認する</li>
+    </ol>
+    <a class="big ghost" id="web171Link" href="https://www.web171.jp/" target="_blank" rel="noopener">🌐 web171を開く</a>
+    <p class="note hidden" id="web171Off">いまは通信がないため開けません。171（電話）を使ってください。</p>
+    <p class="note">携帯電話各社の「災害用伝言板」も、web171と同じように使えます。</p>
+  </section>
+
+  <!-- 5. 保存のしかた -->
+  <section>
+    <details>
+      <summary>📱 ネットが切れても開けるようにするには</summary>
+      <p>平常時に<b>1回このページを開いて</b>、ホーム画面に追加しておきます。</p>
+      <ol>
+        <li><b>iPhone（Safari）</b>：下の共有ボタン → 「ホーム画面に追加」</li>
+        <li><b>Android（Chrome）</b>：右上の︙ → 「ホーム画面に追加」または「アプリをインストール」</li>
+      </ol>
+      <p>念のため、メモを入力したあとにこの画面の<b>スクリーンショットを撮って</b>おくと、さらに安心です。</p>
+    </details>
+    <details style="margin-top:8px">
+      <summary>🗓 171を練習するには</summary>
+      <p>171は災害時のほか、<b>体験利用日</b>（毎月1日・15日、正月三が日など）にも使えます。家族で一度、録音と再生を試しておきましょう。日付はNTTの公式ページで確認してください。</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div id="cacheState">オフライン保存：確認中…</div>
+  <div>SD PBL(3) チームG 試作 v1</div>
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'bousaiMemo.v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+  function setText(el, value, unsetText) {
+    el.textContent = value || unsetText;
+    el.classList.toggle('unset', !value);
+  }
+
+  function parseContacts(text) {
+    return String(text || '').split(/\r?\n/).map(function (line) {
+      line = line.trim();
+      if (!line) return null;
+      var m = line.match(/^(.*?)[\s　:：]+([0-9０-９+\-－ー() ]{6,})$/);
+      if (!m) return { name: line, tel: '' };
+      var tel = m[2].replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+                    .replace(/[－ー]/g, '-').trim();
+      return { name: m[1].trim(), tel: tel };
+    }).filter(Boolean);
+  }
+
+  function render() {
+    var d = load();
+    setText($('vDial'), d.dial, '未設定です。「メモを編集する」から、家族で決めた番号を入れてください。');
+    setText($('vHome'), d.home, '未設定');
+    setText($('vS1'), d.s1, '未設定');
+    setText($('vS2'), d.s2, '未設定');
+    Array.prototype.forEach.call(document.querySelectorAll('.dialKey'), function (el) {
+      el.textContent = d.dial || '番号';
+    });
+
+    var ul = $('vContacts');
+    ul.innerHTML = '';
+    var list = parseContacts(d.contacts);
+    if (!list.length) {
+      var li = document.createElement('li');
+      li.textContent = '未設定';
+      li.style.color = '#999';
+      ul.appendChild(li);
+    }
+    list.forEach(function (c) {
+      var li = document.createElement('li');
+      var name = document.createElement('span');
+      name.textContent = c.name;
+      li.appendChild(name);
+      if (c.tel) {
+        var a = document.createElement('a');
+        a.href = 'tel:' + c.tel.replace(/[^0-9+]/g, '');
+        a.textContent = '📞 ' + c.tel;
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+  }
+
+  function openEdit() {
+    var d = load();
+    $('fDial').value = d.dial || '';
+    $('fHome').value = d.home || '';
+    $('fS1').value = d.s1 || '';
+    $('fS2').value = d.s2 || '';
+    $('fContacts').value = d.contacts || '';
+    $('memoView').classList.add('hidden');
+    $('memoEdit').classList.remove('hidden');
+    $('fDial').focus();
+  }
+  function closeEdit() {
+    $('memoEdit').classList.add('hidden');
+    $('memoView').classList.remove('hidden');
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  $('editBtn').addEventListener('click', openEdit);
+  $('cancelBtn').addEventListener('click', closeEdit);
+  $('memoForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    save({
+      dial: $('fDial').value.trim(),
+      home: $('fHome').value.trim(),
+      s1: $('fS1').value.trim(),
+      s2: $('fS2').value.trim(),
+      contacts: $('fContacts').value.trim(),
+      updated: new Date().toISOString()
+    });
+    render();
+    closeEdit();
+    toast('保存しました');
+  });
+
+  function updateNet() {
+    var on = navigator.onLine;
+    var el = $('net');
+    el.textContent = on ? 'オンライン' : 'オフライン（このページは使えます）';
+    el.classList.toggle('off', !on);
+    $('web171Off').classList.toggle('hidden', on);
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      $('cacheState').textContent = 'オフライン保存：済み（通信がなくても開けます）';
+    }).catch(function () {
+      $('cacheState').textContent = 'オフライン保存：できませんでした（スクリーンショットで保存してください）';
+    });
+  } else {
+    $('cacheState').textContent = 'オフライン保存：このブラウザは非対応です（スクリーンショットで保存してください）';
+  }
+
+  render();
+  updateNet();
+})();
+</script>
+</body>
+</html>
